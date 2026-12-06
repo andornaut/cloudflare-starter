@@ -1,4 +1,5 @@
 import { fail } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 
 import { site } from "#lib/config.js";
 import { redactEmail } from "#lib/redact.js";
@@ -17,8 +18,8 @@ interface FormPayload {
   formError?: string;
 }
 
-export const load: PageServerLoad = async ({ platform }) => {
-  const db = platform?.env?.DB;
+export const load: PageServerLoad = async () => {
+  const db = env.DB;
   if (!db) {
     return { databaseMissing: true, entries: [] };
   }
@@ -38,7 +39,7 @@ export const load: PageServerLoad = async ({ platform }) => {
 };
 
 export const actions: Actions = {
-  default: async ({ platform, request }) => {
+  default: async ({ request }) => {
     const form = await request.formData();
 
     // Honeypot: a browser leaves it empty. Report success and store nothing,
@@ -56,7 +57,7 @@ export const actions: Actions = {
       return fail(400, payload);
     }
 
-    const db = platform?.env?.DB;
+    const db = env.DB;
     if (!db) {
       payload.formError = "The guestbook database is not configured.";
       return fail(503, payload);

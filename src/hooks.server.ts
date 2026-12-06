@@ -1,5 +1,6 @@
 import { redirect } from "@sveltejs/kit";
 import type { Handle } from "@sveltejs/kit/hooks";
+import { env } from "cloudflare:workers";
 
 import { verifySession } from "#lib/server/auth.js";
 import { SESSION_COOKIE } from "#lib/server/session.js";
@@ -23,7 +24,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
 
   if (isAdminRoute && pathname !== LOGIN_ROUTE) {
-    const secret = event.platform?.env?.ADMIN_SECRET ?? "";
+    const secret = env.ADMIN_SECRET ?? "";
     if (!(await verifySession(secret, event.cookies.get(SESSION_COOKIE)))) {
       redirect(303, LOGIN_ROUTE);
     }

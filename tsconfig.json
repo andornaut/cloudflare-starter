@@ -3,6 +3,7 @@
   "include": ["src", "vite.config.ts"],
   "exclude": ["src/service-worker"],
   "compilerOptions": {
+    "types": ["$app/types", "@cloudflare/workers-types"],
     "allowJs": true,
     "checkJs": true,
     "esModuleInterop": true,

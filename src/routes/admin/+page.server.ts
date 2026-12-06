@@ -1,4 +1,5 @@
 import { error, fail, redirect } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 
 import { site } from "#lib/config.js";
 import { pageOffset, paginate } from "#lib/paginate.js";
@@ -30,8 +31,8 @@ function requirePage(url: URL): number {
   return page;
 }
 
-function requireDb(platform: App.Platform | undefined) {
-  const db = platform?.env?.DB;
+function requireDb() {
+  const db = env.DB;
   if (!db) {
     error(503, "The guestbook database is not configured.");
   }
@@ -44,9 +45,9 @@ function backToPage(form: FormData) {
   redirect(303, `/admin?page=${page}`);
 }
 
-export const load: PageServerLoad = async ({ platform, url }) => {
+export const load: PageServerLoad = async ({ url }) => {
   const page = requirePage(url);
-  const db = platform?.env?.DB;
+  const db = env.DB;
   if (!db) {
     return {
       databaseMissing: true,
@@ -79,7 +80,7 @@ export const load: PageServerLoad = async ({ platform, url }) => {
 };
 
 async function upsert(event: RequestEvent, mode: "create" | "update") {
-  const db = requireDb(event.platform);
+  const db = requireDb();
   const form = await event.request.formData();
 
   let id: number | null = null;
@@ -121,7 +122,7 @@ export const actions: Actions = {
   create: (event) => upsert(event, "create"),
 
   delete: async (event) => {
-    const db = requireDb(event.platform);
+    const db = requireDb();
     const form = await event.request.formData();
     const id = parsePositiveInt(String(form.get("id") ?? ""));
     if (id === null) {

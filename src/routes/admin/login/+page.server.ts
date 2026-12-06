@@ -1,4 +1,5 @@
 import { fail, redirect } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 
 import { signSession, verifySecret } from "#lib/server/auth.js";
 import {
@@ -10,8 +11,8 @@ import {
 import type { Actions } from "./$types";
 
 export const actions: Actions = {
-  default: async ({ cookies, platform, request }) => {
-    const secret = platform?.env?.ADMIN_SECRET ?? "";
+  default: async ({ cookies, request }) => {
+    const secret = env.ADMIN_SECRET ?? "";
     if (!secret) {
       // Fail loudly rather than authenticating anyone against an unset secret.
       return fail(500, {
