@@ -16,8 +16,7 @@ export HUSKY=0
 case "$task" in
 lint)
     npm run check
-    npx --no-install prettier --check .
-    exec npx --no-install eslint --max-warnings 0 .
+    exec npm run lint
     ;;
 test)
     exec npm run test
