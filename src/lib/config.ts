@@ -3,9 +3,8 @@
  * Nothing that appears in a page or a query hardcodes these anywhere else.
  *
  * Cloudflare platform config (worker name, compatibility date, D1 binding,
- * custom-domain route) lives in wrangler.jsonc, which Wrangler reads before the
- * app builds and cannot import TypeScript from. ADMIN_SECRET is a Worker secret,
- * because this file is committed.
+ * custom-domain route) lives in cloudflare.config.ts. Supply ADMIN_SECRET
+ * through the Worker's secret configuration.
  */
 export const site = {
   /** Rows per page in the admin table. */

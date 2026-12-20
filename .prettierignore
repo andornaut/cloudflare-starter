@@ -3,6 +3,7 @@ AGENTS.md
 CLAUDE.md
 GEMINI.md
 .svelte-kit/
+.cloudflare/
 .wrangler/
 build/
 node_modules/

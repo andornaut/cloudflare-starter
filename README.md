@@ -21,7 +21,7 @@ cloudflare-starter is a [SvelteKit](https://svelte.dev/docs/kit/introduction) gu
 ## Requirements
 
 - Node 24 (`.nvmrc`)
-- A free Cloudflare account
+- A free Cloudflare account for deployment
 
 Every service used is on the free plan:
 
@@ -49,21 +49,22 @@ The session cookie is `Secure`, which Safari refuses to store over `http://local
 
 ## Deploying
 
-```bash
-npx wrangler login
-npx wrangler d1 create guestbook-db          # paste the printed database_id into wrangler.jsonc
-npx wrangler d1 migrations apply guestbook-db --remote
-npx wrangler secret put ADMIN_SECRET
-npm run deploy
-```
+With an existing deployment account, run `npx cf auth login` and use
+`npx cf d1 create --name guestbook-db` if you need a new database. Set
+`guestbookDatabaseId` in `cloudflare.config.ts` to the database ID. Apply the
+remote migrations with `npx cf d1 migrations apply <database-id>`, then run
+`npm run deploy -- --secrets-file <secrets-file>` using an untracked secrets
+file that defines `ADMIN_SECRET`. For an existing Worker, preserve the configured
+database ID and use that Worker's deployment credentials.
 
-The Worker is then live at `https://cloudflare-starter.<account>.workers.dev`. To serve a custom domain instead, add a `routes` entry to `wrangler.jsonc`.
+The default deployment address is `https://cloudflare-starter.<account>.workers.dev`.
+Configure custom domains under `worker.routes` in `cloudflare.config.ts`.
 
 ## Configuration
 
 `src/lib/config.ts` holds site metadata: title, description, canonical domain, the public entry limit, the admin page size, and the session lifetime. Rendered text and the query limit it describes read the same field, so a limit cannot change in one place only.
 
-`wrangler.jsonc` holds Cloudflare platform config: Worker name, compatibility date, and the `DB` binding. Secrets are in neither file.
+`cloudflare.config.ts` defines the Worker name, compatibility date, and bindings. It declares `ADMIN_SECRET` by name and reads its value from the local or deployed secret configuration.
 
 ## Admin access
 
@@ -73,7 +74,7 @@ Sign-in takes a secret and no username: whatever `ADMIN_SECRET` holds. Generate 
 openssl rand -base64 32
 ```
 
-Rotate it with `npx wrangler secret put ADMIN_SECRET`. That signs out every open session, because the secret is also the key the session cookie is signed with. Never commit it, and never put it in `wrangler.jsonc`, which is committed.
+Rotate the deployed value with `npx cf workers secrets update ADMIN_SECRET --worker cloudflare-starter`. Rotation signs out every open session because the secret also signs the session cookie.
 
 ## Developing
 
@@ -81,7 +82,7 @@ Use `make check` for the complete automation gate with stock Node.js and ShellCh
 images. It does not build a project image.
 It runs formatting, Markdown, lint, type checks, unit tests, and the Worker build.
 
-Optional `make build` runs the build checks and exports `.svelte-kit/cloudflare/`.
+Optional `make build` runs the build checks and exports `.cloudflare/output/`.
 Other checks keep generated files in disposable scratch.
 
 Native npm commands run locally and do not delegate to Make. Select the Node.js
@@ -96,7 +97,10 @@ npm run lint
 npm run build
 npm run format
 npm run dev
+npm run preview
 ```
+
+The local migration, dev server, and preview use D1 state under `.cloudflare/state/`.
 
 The pre-commit hook runs `npx lint-staged --concurrent false` with local Prettier
 and ESLint. It automatically fixes staged files while preserving partial staging.

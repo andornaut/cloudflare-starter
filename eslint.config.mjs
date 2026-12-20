@@ -7,7 +7,13 @@ import { plugins, sourceRules, toolingRules } from "./eslint.config.base.mjs";
 
 export default ts.config(
   {
-    ignores: [".svelte-kit/", ".wrangler/", "build/", "node_modules/"],
+    ignores: [
+      ".svelte-kit/",
+      ".cloudflare/",
+      ".wrangler/",
+      "build/",
+      "node_modules/",
+    ],
   },
   js.configs.recommended,
   ...ts.configs.recommended,

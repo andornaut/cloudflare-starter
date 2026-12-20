@@ -32,7 +32,7 @@ else
     run_task "$action"
 fi
 if [ "$action" = build ] && [ -d /outputs ]; then
-    mkdir -p /outputs/.svelte-kit
-    cp -R .svelte-kit/cloudflare /outputs/.svelte-kit/
+    mkdir -p /outputs/.cloudflare
+    cp -R .cloudflare/output /outputs/.cloudflare/
     find /outputs -mindepth 1 -type d -exec chmod a+rwx {} +
 fi

@@ -27,6 +27,6 @@ if [[ ${action} == check || ${action} == lint ]]; then
 fi
 stock_finish
 if [[ ${action} == build ]]; then
-    mkdir -p .svelte-kit
-    cp -R "${output_directory}/.svelte-kit/cloudflare" .svelte-kit/
+    mkdir -p .cloudflare
+    cp -R "${output_directory}/.cloudflare/output" .cloudflare/
 fi

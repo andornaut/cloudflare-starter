@@ -69,7 +69,7 @@
   <p class="notice">
     The guestbook database is not configured, so no entries can be listed. Run
     <code>npm run migrate</code> and check the <code>DB</code> binding in
-    <code>wrangler.jsonc</code>.
+    <code>cloudflare.config.ts</code>.
   </p>
 {:else if data.entries.length === 0}
   <p>No entries yet. Yours would be the first.</p>
